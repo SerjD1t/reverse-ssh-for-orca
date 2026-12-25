@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "reverse-ssh",
   "name": "Reverse SSH for Orca",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "license": "MIT",
   "description": "Manage a reverse SSH tunnel from Orca on Windows to your own SSH server.",
   "engines": { "orca": ">=1.4.272" },

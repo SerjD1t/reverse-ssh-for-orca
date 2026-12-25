@@ -3,7 +3,7 @@ import { EventEmitter, once } from 'node:events'
 import { test } from 'node:test'
 import activate, { deactivate } from '../main.mjs'
 import { parseSshLine } from '../ssh-session.mjs'
-import { readTunnelSettings, Tunnel } from '../tunnel.mjs'
+import { readTunnelSettings, sessionRuntime, Tunnel } from '../tunnel.mjs'
 
 const settings = {
   host: 'vps.example.com', user: 'deploy', keyPath: 'C:\\My Keys\\id_ed25519',
@@ -11,6 +11,17 @@ const settings = {
 }
 const env = { WINDIR: 'C:\\Windows' }
 const testConfig = readTunnelSettings(settings, env, () => true)
+
+test('uses the bundled Electron Node runtime only for the compiled Orca host', () => {
+  const install = 'C:\\Program Files\\Orca'
+  const host = install + '\\resources\\runtime\\bun-aot\\orca-runtime.exe'
+  const options = sessionRuntime(host, env)
+  assert.equal(options.execPath, install + '\\Orca.exe')
+  assert.equal(options.serialization, 'json')
+  assert.deepEqual(options.env, { ...env, ELECTRON_RUN_AS_NODE: '1' })
+  assert.deepEqual(sessionRuntime(install + '\\Orca.exe', env), {})
+  assert.deepEqual(sessionRuntime('C:\\Program Files\\nodejs\\node.exe', env), {})
+})
 
 test('builds a loopback reverse forward with strict host verification', () => {
   const { executable, args } = readTunnelSettings(settings, env, () => true)

@@ -112,9 +112,22 @@ export function readTunnelSettings(saved, env = process.env, isFile = isRegularF
   }
 }
 
+export function sessionRuntime(execPath, env) {
+  // Orca's compiled Bun host cannot run arbitrary .mjs files via fork().
+  // Use the Node runtime in the same Orca installation for the helper.
+  const suffix = /[\\/]resources[\\/]runtime[\\/]bun-aot[\\/]orca-runtime\.exe$/i
+  if (!suffix.test(execPath)) return {}
+  return {
+    execPath: execPath.replace(suffix, '\\Orca.exe'),
+    serialization: 'json',
+    env: { ...env, ELECTRON_RUN_AS_NODE: '1' }
+  }
+}
+
 export function startSshSession(config) {
   const entry = fileURLToPath(new URL('./ssh-session.mjs', import.meta.url))
   const worker = fork(entry, [], {
+    ...sessionRuntime(process.execPath, process.env),
     windowsHide: true,
     execArgv: [],
     stdio: ['ignore', 'ignore', 'ignore', 'ipc']

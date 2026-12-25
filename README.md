@@ -28,6 +28,12 @@ orca plugin install SerjD1t/reverse-ssh-for-orca
 
 The plugin starts idle on a fresh install. It requires host key verification and offers only loopback listener addresses on the SSH server. Settings changes restart an active tunnel. The tunnel closes when the plugin or Orca stops. The plugin sends no telemetry. Keep SSH keys and Orca access links private.
 
+## Upgrading from 1.2.0
+
+If the status bar keeps showing **SSH: retrying** after updating Orca on Windows, update the plugin to **1.2.1** or later. This issue was reproduced on Orca 1.4.322.
+
+Orca's compiled Bun worker host cannot run the SSH helper script through the default `fork()` executable. The helper exited before it could start OpenSSH. Version 1.2.1 uses the Node.js runtime bundled with Orca to launch the helper on affected installations. Existing SSH settings and permissions stay the same.
+
 ## Development
 
 ```text
